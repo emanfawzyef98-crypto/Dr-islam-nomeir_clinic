@@ -1,0 +1,595 @@
+﻿<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>عيادة د. إسلام نمير - استشاري أمراض الصدرية والحساسية</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;900&display=swap');
+        body { font-family: 'Cairo', sans-serif; background-color: #f8fafc; }
+        @keyframes pulse-ring {
+            0% { transform: scale(0.95); opacity: 0.8; }
+            50% { transform: scale(1.05); opacity: 1; }
+            100% { transform: scale(0.95); opacity: 0.8; }
+        }
+        .notification-badge { animation: pulse-ring 2s infinite; }
+    </style>
+</head>
+<body class="text-slate-800">
+
+    <!-- شريط التنقل العلوي -->
+    <header class="bg-white shadow-sm sticky top-0 z-40">
+        <div class="max-w-7xl mx-auto px-4 py-3 flex justify-between items-center">
+            <div class="flex items-center space-x-3 space-x-reverse">
+                <div class="bg-blue-600 text-white p-2 rounded-xl shadow-md"><i class="fa-solid fa-lungs text-xl"></i></div>
+                <h1 id="siteTitle" class="text-lg font-bold text-blue-900">عيادة د. إسلام نمير</h1>
+            </div>
+            <div class="flex items-center space-x-3 space-x-reverse">
+                <a href="#booking" class="bg-blue-600 text-white px-4 py-2 rounded-xl text-sm font-semibold shadow hover:bg-blue-700 transition">احجز الان</a>
+                <button onclick="toggleAdminLogin()" class="relative bg-slate-900 text-white px-4 py-2 rounded-xl text-sm font-semibold hover:bg-slate-800 transition flex items-center gap-2">
+                    <span>لوحة التحكم</span>
+                    <span id="adminNotificationDot" class="hidden w-3 h-3 bg-red-500 rounded-full notification-badge"></span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- واجهة الموقع الرئيسية للزوار -->
+    <div id="clientView">
+        <section class="max-w-7xl mx-auto px-4 py-12 grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
+            <div class="space-y-6">
+                <span class="bg-blue-100 text-blue-700 px-4 py-1.5 rounded-full text-sm font-semibold">استشاري أمراض الصدر والحساسية</span>
+                <h2 class="text-4xl lg:text-5xl font-black text-slate-900 leading-tight">رعاية صحية متخصصة لصدرك وصدر أولادك</h2>
+                <p class="text-slate-600 text-lg leading-relaxed">نقدم أحدث أساليب التشخيص والعلاج لأمراض الجهاز التنفسي، الحساسية، والأزمات الصدرية.</p>
+                
+                <!-- رقم الهاتف يفتح واتساب مباشرة -->
+                <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm inline-block">
+                    <p class="text-xs text-slate-500 font-semibold mb-1">اضغط للتواصل الفوري واتساب:</p>
+                    <a id="whatsappLink" href="#" target="_blank" class="text-lg font-bold text-green-600 flex items-center gap-2 hover:underline" dir="ltr">
+                        <i class="fa-brands fa-whatsapp text-2xl"></i> <span id="displayPhone">01000000000</span>
+                    </a>
+                </div>
+
+                <!-- السوشيال ميديا -->
+                <div class="flex items-center space-x-4 space-x-reverse pt-2">
+                    <span class="font-semibold text-slate-700">تابعنا:</span>
+                    <a id="linkFB" href="#" target="_blank" class="w-10 h-10 rounded-full bg-blue-600 text-white flex items-center justify-center hover:scale-110 transition"><i class="fa-brands fa-facebook-f"></i></a>
+                    <a id="linkIG" href="#" target="_blank" class="w-10 h-10 rounded-full bg-pink-600 text-white flex items-center justify-center hover:scale-110 transition"><i class="fa-brands fa-instagram"></i></a>
+                    <a id="linkTT" href="#" target="_blank" class="w-10 h-10 rounded-full bg-black text-white flex items-center justify-center hover:scale-110 transition"><i class="fa-brands fa-tiktok"></i></a>
+                </div>
+            </div>
+            <div class="flex justify-center">
+                <img id="displayDocImg" src="https://images.unsplash.com/photo-1622253692010-333f2da6031d?auto=format&fit=crop&w=600&q=80" alt="الدكتور" class="rounded-3xl shadow-2xl w-80 h-96 object-cover border-4 border-white">
+            </div>
+        </section>
+
+        <!-- الفروع والمواعيد وأسعار الكشوفات -->
+        <section class="max-w-7xl mx-auto px-4 py-12">
+            <h3 class="text-3xl font-black text-center mb-8">فروع العيادة، العناوين، والمواعيد، وأسعار الكشوفات</h3>
+            <div id="clientBranchesGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6"></div>
+        </section>
+
+        <!-- نموذج حجز المريض -->
+        <section id="booking" class="max-w-4xl mx-auto px-4 py-12">
+            <div class="bg-white rounded-3xl shadow-xl border border-slate-100 p-8 md:p-12">
+                <div class="text-center mb-10">
+                    <h2 class="text-3xl font-black text-slate-900 mb-2">حجز موعد الكشف أو الاستشارة أونلاين</h2>
+                    <p class="text-slate-600">اختر الفرع أو الاستشارة أونلاين، طريقة الدفع، وسجل تقييمك وملاحظاتك</p>
+                </div>
+
+                <form id="bookingForm" onsubmit="submitBooking(event)" class="space-y-6">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div>
+                            <label class="block font-semibold mb-2 text-sm">اسم المريض ثلاثي</label>
+                            <input type="text" id="bName" required class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:ring-2 focus:ring-blue-600" placeholder="الاسم كاملاً">
+                        </div>
+                        <div>
+                            <label class="block font-semibold mb-2 text-sm">رقم الموبايل</label>
+                            <input type="tel" id="bPhone" required class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:ring-2 focus:ring-blue-600" placeholder="01xxxxxxxxx">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div>
+                            <label class="block font-semibold mb-2 text-sm">اختيار الفرع أو الاستشارة أونلاين</label>
+                            <select id="bBranchSlot" class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:ring-2 focus:ring-blue-600"></select>
+                        </div>
+                        <div>
+                            <label class="block font-semibold mb-2 text-sm">طريقة الدفع المختارة</label>
+                            <select id="bPaymentMethod" class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:ring-2 focus:ring-blue-600">
+                                <option value="الدفع كاش في العيادة">الدفع كاش في العيادة</option>
+                                <option value="فودافون كاش">فودافون كاش</option>
+                                <option value="انستا باي (InstaPay)">انستا باي (InstaPay)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- التقييم والملاحظات -->
+                    <div class="bg-slate-50 p-6 rounded-2xl border border-slate-200 space-y-4">
+                        <h3 class="font-bold text-slate-900"><i class="fa-solid fa-star text-amber-500 ml-1"></i> ملاحظات وتقييم المريض</h3>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                            <div>
+                                <label class="block text-xs font-semibold mb-1">معاملة المكان والاستقبال</label>
+                                <select id="pPlace" class="w-full px-3 py-2 rounded-lg border text-sm">
+                                    <option value="ممتاز ⭐⭐⭐⭐⭐">ممتاز ⭐⭐⭐⭐⭐</option>
+                                    <option value="جيد جداً ⭐⭐⭐⭐">جيد جداً ⭐⭐⭐⭐</option>
+                                    <option value="مقبول ⭐⭐⭐">مقبول ⭐⭐⭐</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold mb-1">تقييم الكشف والدكتور</label>
+                                <select id="pDoc" class="w-full px-3 py-2 rounded-lg border text-sm">
+                                    <option value="ممتاز ⭐⭐⭐⭐⭐">ممتاز ⭐⭐⭐⭐⭐</option>
+                                    <option value="جيد جداً ⭐⭐⭐⭐">جيد جداً ⭐⭐⭐⭐</option>
+                                    <option value="مقبول ⭐⭐⭐">مقبول ⭐⭐⭐</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold mb-1">نسبة التحسن / الشفاء المتوقعة</label>
+                                <select id="pHeal" class="w-full px-3 py-2 rounded-lg border text-sm">
+                                    <option value="عالية جداً">عالية جداً</option>
+                                    <option value="متوسطة">متوسطة</option>
+                                    <option value="تحتاج متابعة">تحتاج متابعة</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold mb-1">شكوى المريض أو ملاحظاته الإضافية:</label>
+                            <textarea id="pNote" rows="2" class="w-full px-3 py-2 rounded-lg border text-sm" placeholder="اكتب شكواك..."></textarea>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="w-full bg-blue-600 text-white py-4 rounded-xl font-bold text-lg shadow-lg hover:bg-blue-700 transition">تأكيد الحجز الآن</button>
+                </form>
+            </div>
+        </section>
+    </div>
+
+    <!-- نافذة تسجيل دخول الإدارة -->
+    <div id="adminLoginModal" class="fixed inset-0 bg-black/50 backdrop-blur-sm hidden items-center justify-center z-50 p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-8 shadow-2xl relative">
+            <button onclick="toggleAdminLogin()" class="absolute top-4 left-4 text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark text-xl"></i></button>
+            <h3 class="text-2xl font-black mb-4 text-center">دخول لوحة التحكم</h3>
+            <input type="password" id="loginPassInput" class="w-full px-4 py-3 rounded-xl border border-slate-200 mb-4 focus:ring-2 focus:ring-blue-600" placeholder="كلمة المرور">
+            <button onclick="checkAdminLogin()" class="w-full bg-slate-900 text-white py-3 rounded-xl font-bold hover:bg-slate-800 transition">دخول</button>
+        </div>
+    </div>
+
+    <!-- لوحة التحكم الاحترافية -->
+    <div id="adminDashboard" class="hidden min-h-screen bg-slate-900 text-white flex flex-col md:flex-row">
+        <!-- القائمة الجانبية -->
+        <div class="w-full md:w-72 bg-slate-800 border-b md:border-b-0 md:border-l border-slate-700 p-6 space-y-4">
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-xl font-bold text-blue-400">لوحة تحكم العيادة</h2>
+                <button onclick="logoutAdmin()" class="bg-red-600/20 text-red-400 px-3 py-1.5 rounded-lg text-xs font-bold hover:bg-red-600 hover:text-white transition">خروج</button>
+            </div>
+            <nav class="space-y-2">
+                <button onclick="switchTab('overview')" id="tab_overview" class="w-full text-right px-4 py-3 rounded-xl font-semibold bg-blue-600 text-white transition">نظرة عامة</button>
+                <button onclick="switchTab('settings')" id="tab_settings" class="w-full text-right px-4 py-3 rounded-xl font-semibold text-slate-300 hover:bg-slate-700 transition">صورة الدكتور وبيانات التواصل</button>
+                <button onclick="switchTab('branches')" id="tab_branches" class="w-full text-right px-4 py-3 rounded-xl font-semibold text-slate-300 hover:bg-slate-700 transition">الفروع، المواعيد وأسعار الكشوفات</button>
+                <button onclick="switchTab('online')" id="tab_online" class="w-full text-right px-4 py-3 rounded-xl font-semibold text-slate-300 hover:bg-slate-700 transition">كشف الاستشارة أونلاين</button>
+                <button onclick="switchTab('bookings')" id="tab_bookings" class="w-full text-right px-4 py-3 rounded-xl font-semibold text-slate-300 hover:bg-slate-700 transition flex justify-between items-center">
+                    <span>مراجعة الحجوزات والدفع</span>
+                    <span id="bookingNavBadge" class="bg-red-500 text-white px-2 py-0.5 rounded-full text-xs hidden">0</span>
+                </button>
+                <button onclick="switchTab('ratings')" id="tab_ratings" class="w-full text-right px-4 py-3 rounded-xl font-semibold text-slate-300 hover:bg-slate-700 transition">التقييمات والملاحظات</button>
+                <button onclick="switchTab('security')" id="tab_security" class="w-full text-right px-4 py-3 rounded-xl font-semibold text-slate-300 hover:bg-slate-700 transition">تغيير الباسورد</button>
+            </nav>
+            <div class="pt-4">
+                <button onclick="goBackToSite()" class="w-full bg-slate-700 py-2.5 rounded-xl text-sm font-bold text-slate-200 hover:bg-slate-600 transition">عرض الموقع الحقيقي</button>
+            </div>
+        </div>
+
+        <!-- المحتوى -->
+        <div class="flex-1 p-6 md:p-10 overflow-y-auto space-y-8">
+            
+            <!-- 1. نظرة عامة -->
+            <div id="sec_overview" class="admin-section space-y-6">
+                <h3 class="text-2xl font-black">نظرة عامة وإشعارات الحجوزات</h3>
+                <div id="adminNotificationAlert" class="bg-blue-600/20 border border-blue-500 text-blue-300 p-4 rounded-2xl hidden">
+                    <p class="font-bold"><i class="fa-solid fa-bell ml-2"></i> تنبيه:</p>
+                    <p id="alertMessageText" class="text-sm mt-1">يوجد حجوزات جديدة تنتظر المراجعة والتأكيد!</p>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div class="bg-slate-800 p-6 rounded-2xl border border-slate-700">
+                        <p class="text-slate-400 text-sm">إجمالي الحجوزات</p>
+                        <p id="statTotalBookings" class="text-3xl font-black text-blue-400 mt-2">0</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 2. صورة الدكتور وبيانات التواصل -->
+            <div id="sec_settings" class="admin-section hidden space-y-6">
+                <h3 class="text-2xl font-black">رفع صورة الدكتور من اللابتوب وبيانات التواصل</h3>
+                <div class="bg-slate-800 p-6 rounded-2xl border border-slate-700 space-y-4">
+                    <div>
+                        <label class="block text-sm text-slate-300 mb-2">اختر صورة الدكتور من جهاز اللابتوب (JPG أو PNG):</label>
+                        <input type="file" id="uploadImageFile" accept="image/*" class="w-full text-slate-300 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-sm file:font-semibold file:bg-blue-600 file:text-white hover:file:bg-blue-500">
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-4">
+                        <div>
+                            <label class="block text-sm text-slate-300 mb-1">اسم الدكتور</label>
+                            <input type="text" id="inputDocName" class="w-full px-4 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white" value="د. إسلام نمير">
+                        </div>
+                        <div>
+                            <label class="block text-sm text-slate-300 mb-1">رقم الهاتف (يفتح واتساب تلقائياً)</label>
+                            <input type="text" id="inputPhone" class="w-full px-4 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white" value="01012345678" placeholder="اكتب الرقم متبوعاً بكود الدولة مثل 2010xxxxxxxx">
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div><label class="block text-xs text-slate-400 mb-1">رابط فيسبوك</label><input type="text" id="inputFB" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white" value="https://facebook.com"></div>
+                        <div><label class="block text-xs text-slate-400 mb-1">رابط انستجرام</label><input type="text" id="inputIG" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white" value="https://instagram.com"></div>
+                        <div><label class="block text-xs text-slate-400 mb-1">رابط تيك توك</label><input type="text" id="inputTT" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white" value="https://tiktok.com"></div>
+                    </div>
+                    <button onclick="saveSiteSettings()" class="bg-blue-600 px-6 py-2.5 rounded-xl font-bold hover:bg-blue-500 transition">حفظ التعديلات والصورة</button>
+                </div>
+            </div>
+
+            <!-- 3. الفروع والمواعيد وأرقام التواصل -->
+            <div id="sec_branches" class="admin-section hidden space-y-6">
+                <h3 class="text-2xl font-black">إدارة الفروع، أرقام التواصل، والمواعيد، والأسعار</h3>
+                <div class="bg-slate-800 p-6 rounded-2xl border border-slate-700 space-y-6">
+                    <div id="adminBranchesList" class="space-y-4"></div>
+                    <div class="border-t border-slate-700 pt-4 space-y-3">
+                        <h4 class="font-bold text-blue-400">إضافة فرع جديد</h4>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                            <input type="text" id="newBrName" placeholder="اسم الفرع (مثل: فرع المنصورة)" class="px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-sm">
+                            <input type="text" id="newBrAddress" placeholder="العنوان بالتفصيل" class="px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-sm">
+                            <input type="text" id="newBrTime" placeholder="المواعيد والأيام" class="px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-sm">
+                            <input type="text" id="newBrPrice" placeholder="سعر الكشف (مثل: 300 جنيه)" class="px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-sm">
+                            <input type="text" id="newBrPhone" placeholder="رقم تواصل الفرع (مثل: 01009861861)" class="px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-sm md:col-span-2">
+                        </div>
+                        <button onclick="addBranch()" class="bg-green-600 px-4 py-2 rounded-xl text-sm font-bold">إضافة الفرع للموقع</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 4. كشف الاستشارة أونلاين -->
+            <div id="sec_online" class="admin-section hidden space-y-6">
+                <h3 class="text-2xl font-black">إعدادات كشف الاستشارة أونلاين</h3>
+                <div class="bg-slate-800 p-6 rounded-2xl border border-slate-700 space-y-4 max-w-lg">
+                    <div>
+                        <label class="block text-sm text-slate-300 mb-1">حالة الاستشارة أونلاين</label>
+                        <select id="onlineActive" class="w-full px-4 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm">
+                            <option value="متاح">متاح للحجز</option>
+                            <option value="غير متاح">غير متاح حالياً</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm text-slate-300 mb-1">سعر الاستشارة أونلاين</label>
+                        <input type="text" id="onlinePrice" class="w-full px-4 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white" value="250 جنيه">
+                    </div>
+                    <div>
+                        <label class="block text-sm text-slate-300 mb-1">مواعيد الاستشارة أونلاين</label>
+                        <input type="text" id="onlineTime" class="w-full px-4 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white" value="يومياً من 8 إلى 10 مساءً">
+                    </div>
+                    <button onclick="saveOnlineSettings()" class="bg-blue-600 px-6 py-2.5 rounded-xl font-bold hover:bg-blue-500 transition">حفظ إعدادات الأونلاين</button>
+                </div>
+            </div>
+
+            <!-- 5. مراجعة الحجوزات والدفع وحالة الحجز -->
+            <div id="sec_bookings" class="admin-section hidden space-y-6">
+                <h3 class="text-2xl font-black">مراجعة الحجوزات والتحكم في حالتها ودفعها</h3>
+                <div class="bg-slate-800 p-6 rounded-2xl border border-slate-700 overflow-x-auto">
+                    <table class="w-full text-right text-sm">
+                        <thead>
+                            <tr class="border-b border-slate-700 text-slate-400">
+                                <th class="p-3">المريض</th>
+                                <th class="p-3">رقم الموبايل</th>
+                                <th class="p-3">الفرع / الاستشارة</th>
+                                <th class="p-3">طريقة الدفع</th>
+                                <th class="p-3">التحكم في حالة الحجز والدفع</th>
+                            </tr>
+                        </thead>
+                        <tbody id="adminBookingsTable"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- 6. التقييمات والملاحظات -->
+            <div id="sec_ratings" class="admin-section hidden space-y-6">
+                <h3 class="text-2xl font-black">تقييمات وملاحظات المرضى</h3>
+                <div class="bg-slate-800 p-6 rounded-2xl border border-slate-700 overflow-x-auto">
+                    <table class="w-full text-right text-sm">
+                        <thead>
+                            <tr class="border-b border-slate-700 text-slate-400">
+                                <th class="p-3">المريض</th>
+                                <th class="p-3">الاستقبال</th>
+                                <th class="p-3">الدكتور</th>
+                                <th class="p-3">نسبة الشفاء</th>
+                                <th class="p-3">الملاحظات</th>
+                            </tr>
+                        </thead>
+                        <tbody id="adminRatingsTable"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- 7. تغيير الباسورد -->
+            <div id="sec_security" class="admin-section hidden space-y-6">
+                <h3 class="text-2xl font-black">تغيير كلمة المرور</h3>
+                <div class="bg-slate-800 p-6 rounded-2xl border border-slate-700 space-y-4 max-w-md">
+                    <div><label class="block text-sm text-slate-300 mb-1">كلمة المرور الحالية</label><input type="password" id="currentPass" class="w-full px-4 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white"></div>
+                    <div><label class="block text-sm text-slate-300 mb-1">كلمة المرور الجديدة</label><input type="password" id="newPass1" class="w-full px-4 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white"></div>
+                    <div><label class="block text-sm text-slate-300 mb-1">تأكيد كلمة المرور الجديدة</label><input type="password" id="newPass2" class="w-full px-4 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white"></div>
+                    <button onclick="changeAdminPassword()" class="bg-blue-600 px-6 py-2.5 rounded-xl font-bold hover:bg-blue-500 transition">تحديث كلمة المرور</button>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        let siteConfig = {
+            docName: "د. إسلام نمير",
+            phone: "01012345678",
+            docImg: "https://images.unsplash.com/photo-1622253692010-333f2da6031d?auto=format&fit=crop&w=600&q=80",
+            fb: "https://facebook.com",
+            ig: "https://instagram.com",
+            tt: "https://tiktok.com",
+            adminPass: "admin123",
+            onlineService: { active: "متاح", price: "250 جنيه", time: "يومياً من 8 إلى 10 مساءً" },
+            branches: [
+                { name: "فرع المنصورة", address: "شارع الجلاء، عمارة الأطباء", time: "السبت والثلاثاء (4 م - 9 م)", price: "300 جنيه", phone: "01009861861" },
+                { name: "فرع 6 أكتوبر", address: "المحور المركزي، مول الحصري طبى", time: "الأحد والأربعاء (3 م - 8 م)", price: "350 جنيه", phone: "01558106870" },
+                { name: "فرع المهندسين", address: "شارع جامعة الدول العربية", time: "الإثنين والخميس (2 م - 7 م)", price: "400 جنيه", phone: "01126633493" },
+                { name: "فرع مدينة نصر (قريباً)", address: "شارع عباس العقاد", time: "قريباً", price: "---", phone: "---" }
+            ],
+            bookings: [
+                { id: 1, name: "محمود أحمد", phone: "01098765432", slot: "فرع المنصورة - السبت", payment: "فودافون كاش", place: "ممتاز", doc: "ممتاز", heal: "عالية جداً", note: "ممتاز جداً", status: "تم الحجز والدفع بنجاح" }
+            ]
+        };
+
+        window.onload = function() { renderEverything(); };
+
+        function renderEverything() {
+            document.getElementById('siteTitle').innerText = "عيادة " + siteConfig.docName;
+            document.getElementById('displayPhone').innerText = siteConfig.phone;
+            
+            // تفعيل رابط واتساب مباشرة بالرقم المسجل
+            let cleanPhone = siteConfig.phone.replace(/[^0-9]/g, '');
+            document.getElementById('whatsappLink').href = `https://wa.me/${cleanPhone}`;
+
+            document.getElementById('displayDocImg').src = siteConfig.docImg;
+            document.getElementById('linkFB').href = siteConfig.fb;
+            document.getElementById('linkIG').href = siteConfig.ig;
+            document.getElementById('linkTT').href = siteConfig.tt;
+
+            // الفروع للزوار
+            let branchesGrid = document.getElementById('clientBranchesGrid');
+            branchesGrid.innerHTML = '';
+            let slotSelect = document.getElementById('bBranchSlot');
+            slotSelect.innerHTML = '';
+
+            siteConfig.branches.forEach((b) => {
+                let phoneSection = b.phone && b.phone !== "---" ? `<p class="text-xs text-slate-500 font-semibold mt-1">📞 للتواصل: <span dir="ltr">${b.phone}</span></p>` : '';
+                branchesGrid.innerHTML += `
+                    <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 space-y-3">
+                        <div class="text-blue-600 text-2xl"><i class="fa-solid fa-location-dot"></i></div>
+                        <h4 class="font-bold text-lg">${b.name}</h4>
+                        <p class="text-slate-600 text-sm">العنوان: ${b.address}</p>
+                        <p class="text-slate-500 text-xs font-semibold">المواعيد: ${b.time}</p>
+                        <p class="text-blue-600 text-sm font-bold">سعر الكشف: ${b.price}</p>
+                        ${phoneSection}
+                    </div>
+                `;
+                if(!b.name.includes("قريباً")) {
+                    slotSelect.innerHTML += `<option value="${b.name} (${b.time})">${b.name} - ${b.price}</option>`;
+                }
+            });
+
+            // إضافة كشف الاستشارة أونلاين
+            if(siteConfig.onlineService.active === "متاح") {
+                branchesGrid.innerHTML += `
+                    <div class="bg-blue-50 p-6 rounded-2xl shadow-sm border border-blue-200 space-y-3">
+                        <div class="text-blue-600 text-2xl"><i class="fa-solid fa-laptop-medical"></i></div>
+                        <h4 class="font-bold text-lg text-blue-900">استشارة طبية أونلاين</h4>
+                        <p class="text-slate-600 text-sm">تواصل مباشر بالصوت والصورة.</p>
+                        <p class="text-slate-500 text-xs font-semibold">المواعيد: ${siteConfig.onlineService.time}</p>
+                        <p class="text-blue-600 text-sm font-bold">السعر: ${siteConfig.onlineService.price}</p>
+                    </div>
+                `;
+                slotSelect.innerHTML += `<option value="استشارة أونلاين (${siteConfig.onlineService.time})">استشارة طبية أونلاين - ${siteConfig.onlineService.price}</option>`;
+            }
+
+            document.getElementById('statTotalBookings').innerText = siteConfig.bookings.length;
+            
+            // إدارة الإشعارات والتنبيهات
+            let unconfirmedCount = siteConfig.bookings.filter(b => b.status === "قيد الانتظار" || b.status === "تحت المراجعة").length;
+            let badge = document.getElementById('bookingNavBadge');
+            let dot = document.getElementById('adminNotificationDot');
+            let alertBox = document.getElementById('adminNotificationAlert');
+
+            if(unconfirmedCount > 0) {
+                badge.innerText = unconfirmedCount;
+                badge.classList.remove('hidden');
+                dot.classList.remove('hidden');
+                alertBox.classList.remove('hidden');
+                document.getElementById('alertMessageText').innerText = `يوجد (${unconfirmedCount}) حجز جديد ينتظر مراجعتك وتأكيد الدفع!`;
+            } else {
+                badge.classList.add('hidden');
+                dot.classList.add('hidden');
+                alertBox.classList.add('hidden');
+            }
+
+            renderAdminTables();
+        }
+
+        function submitBooking(e) {
+            e.preventDefault();
+            let name = document.getElementById('bName').value;
+            let phone = document.getElementById('bPhone').value;
+            let slot = document.getElementById('bBranchSlot').value;
+            let payment = document.getElementById('bPaymentMethod').value;
+            let place = document.getElementById('pPlace').value;
+            let doc = document.getElementById('pDoc').value;
+            let heal = document.getElementById('pHeal').value;
+            let note = document.getElementById('pNote').value;
+
+            siteConfig.bookings.unshift({ 
+                id: Date.now(), name, phone, slot, payment, place, doc, heal, 
+                note: note || "لا توجد ملاحظات", 
+                status: "قيد الانتظار" 
+            });
+            alert("تم حجز موعدك بنجاح! سيتم مراجعة الحجز وتأكيده قريباً.");
+            document.getElementById('bookingForm').reset();
+            renderEverything();
+        }
+
+        function toggleAdminLogin() {
+            let modal = document.getElementById('adminLoginModal');
+            modal.classList.toggle('hidden');
+            modal.classList.toggle('flex');
+        }
+
+        function checkAdminLogin() {
+            let pass = document.getElementById('loginPassInput').value;
+            if(pass === siteConfig.adminPass) {
+                toggleAdminLogin();
+                document.getElementById('clientView').classList.add('hidden');
+                document.getElementById('adminDashboard').classList.remove('hidden');
+                document.getElementById('loginPassInput').value = "";
+                switchTab('overview');
+            } else { alert("كلمة المرور غير صحيحة!"); }
+        }
+
+        function goBackToSite() {
+            document.getElementById('adminDashboard').classList.add('hidden');
+            document.getElementById('clientView').classList.remove('hidden');
+        }
+
+        function switchTab(tabId) {
+            document.querySelectorAll('.admin-section').forEach(sec => sec.classList.add('hidden'));
+            document.getElementById('sec_' + tabId).classList.remove('hidden');
+            document.querySelectorAll('nav button[id^="tab_"]').forEach(btn => btn.className = "w-full text-right px-4 py-3 rounded-xl font-semibold text-slate-300 hover:bg-slate-700 transition flex justify-between items-center");
+            document.getElementById('tab_' + tabId).className = "w-full text-right px-4 py-3 rounded-xl font-semibold bg-blue-600 text-white transition flex justify-between items-center";
+        }
+
+        function saveSiteSettings() {
+            siteConfig.docName = document.getElementById('inputDocName').value;
+            siteConfig.phone = document.getElementById('inputPhone').value;
+            siteConfig.fb = document.getElementById('inputFB').value;
+            siteConfig.ig = document.getElementById('inputIG').value;
+            siteConfig.tt = document.getElementById('inputTT').value;
+
+            let fileInput = document.getElementById('uploadImageFile');
+            if (fileInput.files && fileInput.files[0]) {
+                let reader = new FileReader();
+                reader.onload = function(e) {
+                    siteConfig.docImg = e.target.result;
+                    alert("تم حفظ بيانات التواصل وتغيير صورة الدكتور بنجاح!");
+                    renderEverything();
+                }
+                reader.readAsDataURL(fileInput.files[0]);
+            } else {
+                alert("تم حفظ بيانات التواصل بنجاح!");
+                renderEverything();
+            }
+        }
+
+        function saveOnlineSettings() {
+            siteConfig.onlineService.active = document.getElementById('onlineActive').value;
+            siteConfig.onlineService.price = document.getElementById('onlinePrice').value;
+            siteConfig.onlineService.time = document.getElementById('onlineTime').value;
+            alert("تم حفظ إعدادات الاستشارة أونلاين بنجاح!");
+            renderEverything();
+        }
+
+        function addBranch() {
+            let name = document.getElementById('newBrName').value;
+            let address = document.getElementById('newBrAddress').value;
+            let time = document.getElementById('newBrTime').value;
+            let price = document.getElementById('newBrPrice').value;
+            let phone = document.getElementById('newBrPhone').value;
+            if(name && address) {
+                siteConfig.branches.push({ name, address, time: time || "يُحدد لاحقاً", price: price || "---", phone: phone || "---" });
+                document.getElementById('newBrName').value = "";
+                document.getElementById('newBrAddress').value = "";
+                document.getElementById('newBrTime').value = "";
+                document.getElementById('newBrPrice').value = "";
+                document.getElementById('newBrPhone').value = "";
+                renderEverything();
+                alert("تم إضافة الفرع بنجاح!");
+            } else { alert("يرجى كتابة اسم الفرع والعنوان على الأقل."); }
+        }
+
+        function deleteBranch(idx) {
+            siteConfig.branches.splice(idx, 1);
+            renderEverything();
+        }
+
+        function updateBookingStatus(index, newStatus) {
+            siteConfig.bookings[index].status = newStatus;
+            renderEverything();
+        }
+
+        function renderAdminTables() {
+            let aBranches = document.getElementById('adminBranchesList');
+            aBranches.innerHTML = '';
+            siteConfig.branches.forEach((br, idx) => {
+                aBranches.innerHTML += `
+                    <div class="bg-slate-900 p-4 rounded-xl border border-slate-700 flex justify-between items-center">
+                        <div>
+                            <span class="font-bold text-blue-400">${br.name}</span> - <span class="text-xs text-slate-300">السعر: ${br.price}</span>
+                            <p class="text-xs text-slate-400">العنوان: ${br.address} | المواعيد: ${br.time}</p>
+                            <p class="text-xs text-green-400">هاتف الفرع: ${br.phone}</p>
+                        </div>
+                        <button onclick="deleteBranch(${idx})" class="bg-red-600/20 text-red-400 px-3 py-1 rounded text-xs font-bold hover:bg-red-600 hover:text-white">حذف</button>
+                    </div>
+                `;
+            });
+
+            let bTable = document.getElementById('adminBookingsTable');
+            bTable.innerHTML = '';
+            siteConfig.bookings.forEach((b, index) => {
+                let statusColor = "bg-amber-500/20 text-amber-300";
+                if(b.status === "تم الحجز والدفع بنجاح") statusColor = "bg-green-500/20 text-green-300";
+                if(b.status === "تم إلغاء الحجز") statusColor = "bg-red-500/20 text-red-300";
+
+                bTable.innerHTML += `
+                    <tr class="border-b border-slate-700">
+                        <td class="p-3 font-semibold">${b.name}</td>
+                        <td class="p-3" dir="ltr">${b.phone}</td>
+                        <td class="p-3">${b.slot}</td>
+                        <td class="p-3 text-green-400 font-bold">${b.payment}</td>
+                        <td class="p-3">
+                            <select onchange="updateBookingStatus(${index}, this.value)" class="px-3 py-1.5 rounded-lg font-bold text-xs bg-slate-900 border border-slate-700 ${statusColor}">
+                                <option value="قيد الانتظار" ${b.status === 'قيد الانتظار' ? 'selected' : ''}>قيد الانتظار</option>
+                                <option value="تحت المراجعة" ${b.status === 'تحت المراجعة' ? 'selected' : ''}>تحت المراجعة</option>
+                                <option value="تم الحجز والدفع بنجاح" ${b.status === 'تم الحجز والدفع بنجاح' ? 'selected' : ''}>تم الحجز والدفع بنجاح</option>
+                                <option value="تم إلغاء الحجز" ${b.status === 'تم إلغاء الحجز' ? 'selected' : ''}>تم إلغاء الحجز</option>
+                            </select>
+                        </td>
+                    </tr>
+                `;
+            });
+
+            let rTable = document.getElementById('adminRatingsTable');
+            rTable.innerHTML = '';
+            siteConfig.bookings.forEach(b => {
+                rTable.innerHTML += `
+                    <tr class="border-b border-slate-700">
+                        <td class="p-3 font-semibold">${b.name}</td>
+                        <td class="p-3 text-amber-300">${b.place}</td>
+                        <td class="p-3 text-amber-300">${b.doc}</td>
+                        <td class="p-3 text-green-300 font-semibold">${b.heal}</td>
+                        <td class="p-3 text-slate-200">${b.note}</td>
+                    </tr>
+                `;
+            });
+        }
+
+        function changeAdminPassword() {
+            let cur = document.getElementById('currentPass').value;
+            let n1 = document.getElementById('newPass1').value;
+            let n2 = document.getElementById('newPass2').value;
+            if(cur !== siteConfig.adminPass) { alert("كلمة المرور الحالية غير صحيحة!"); return; }
+            if(n1 !== n2 || n1.trim() === "") { alert("كلمة المرور غير متطابقة!"); return; }
+            siteConfig.adminPass = n1;
+            alert("تم تحديث كلمة المرور بنجاح!");
+        }
+    </script>
+</body>
+</html>
